@@ -27,11 +27,17 @@ class WeatherApp {
             locationBtn: document.getElementById('location-btn'),
             currentLocation: document.getElementById('current-location'),
             modeToggle: document.getElementById('mode-toggle'),
-            currentTime: document.getElementById('current-time'),
             timeZone: document.getElementById('time-zone'),
             apiKeyInput: document.getElementById('api-key-input'),
             newApiKey: document.getElementById('new-api-key'),
-            updateKeyBtn: document.getElementById('update-key-btn')
+            updateKeyBtn: document.getElementById('update-key-btn'),
+            // Digital clock elements
+            hourTens: document.getElementById('hour-tens'),
+            hourOnes: document.getElementById('hour-ones'),
+            minuteTens: document.getElementById('minute-tens'),
+            minuteOnes: document.getElementById('minute-ones'),
+            secondTens: document.getElementById('second-tens'),
+            secondOnes: document.getElementById('second-ones')
         };
         
         // Weather icon mapping
@@ -121,20 +127,56 @@ class WeatherApp {
     }
     
     /**
-     * Update current time display
+     * Update current time display with rolling digit animation
      */
     updateTime() {
         const now = new Date();
-        const timeString = now.toLocaleTimeString('en-US', {
-            hour12: false,
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-        });
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
         const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         
-        this.elements.currentTime.textContent = timeString;
+        // Update each digit with rolling animation
+        this.updateDigit(this.elements.hourTens, hours[0]);
+        this.updateDigit(this.elements.hourOnes, hours[1]);
+        this.updateDigit(this.elements.minuteTens, minutes[0]);
+        this.updateDigit(this.elements.minuteOnes, minutes[1]);
+        this.updateDigit(this.elements.secondTens, seconds[0]);
+        this.updateDigit(this.elements.secondOnes, seconds[1]);
+        
         this.elements.timeZone.textContent = timeZone;
+    }
+    
+    /**
+     * Update individual digit with rolling animation
+     */
+    updateDigit(container, newDigit) {
+        const roller = container.querySelector('.digit-roller');
+        const currentDigit = roller.getAttribute('data-digit');
+        
+        if (currentDigit !== newDigit) {
+            // Add a slight random delay for more natural rolling effect
+            const delay = Math.random() * 100;
+            
+            setTimeout(() => {
+                roller.setAttribute('data-digit', newDigit);
+                roller.style.transform = `translateY(-${newDigit * 10}%)`;
+                
+                // Add a subtle glow effect during transition
+                container.style.boxShadow = `
+                    inset 0 2px 4px hsl(0 0% 0% / 0.3),
+                    0 0 20px hsl(var(--neon-cyan) / 0.4)
+                `;
+                
+                // Remove glow after animation
+                setTimeout(() => {
+                    container.style.boxShadow = `
+                        inset 0 2px 4px hsl(0 0% 0% / 0.3),
+                        0 0 10px hsl(var(--neon-cyan) / 0.1)
+                    `;
+                }, 600);
+            }, delay);
+        }
     }
     
     /**

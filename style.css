@@ -206,11 +206,105 @@ body {
 
 .time-display {
     display: flex;
-    justify-content: center;
-    gap: var(--spacing-md);
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
     font-family: var(--font-primary);
-    font-size: 1.1rem;
     color: hsl(var(--secondary-text));
+}
+
+.digital-clock {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.time-segment {
+    display: flex;
+    gap: 2px;
+}
+
+.time-separator {
+    color: hsl(var(--neon-cyan));
+    font-size: 1.6rem;
+    font-weight: 900;
+    margin: 0 var(--spacing-xs);
+    animation: blink 2s infinite;
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.3; }
+}
+
+.digit-container {
+    position: relative;
+    width: 1.2em;
+    height: 1.5em;
+    background: hsl(var(--secondary-bg));
+    border: 1px solid hsl(var(--accent-bg));
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: 
+        inset 0 2px 4px hsl(0 0% 0% / 0.3),
+        0 0 10px hsl(var(--neon-cyan) / 0.1);
+}
+
+.digit-roller {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1000%; /* 10 digits × 100% each */
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+    background: linear-gradient(
+        180deg,
+        hsl(var(--secondary-bg)) 0%,
+        hsl(var(--accent-bg)) 50%,
+        hsl(var(--secondary-bg)) 100%
+    );
+}
+
+.digit-roller::before {
+    content: '0123456789';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    color: hsl(var(--neon-cyan));
+    font-family: var(--font-primary);
+    font-weight: 900;
+    font-size: 1em;
+    line-height: 1;
+    text-shadow: 0 0 5px hsl(var(--neon-cyan) / 0.5);
+    letter-spacing: normal;
+    word-spacing: normal;
+}
+
+/* Individual digit positioning */
+.digit-roller[data-digit="0"] { transform: translateY(0%); }
+.digit-roller[data-digit="1"] { transform: translateY(-10%); }
+.digit-roller[data-digit="2"] { transform: translateY(-20%); }
+.digit-roller[data-digit="3"] { transform: translateY(-30%); }
+.digit-roller[data-digit="4"] { transform: translateY(-40%); }
+.digit-roller[data-digit="5"] { transform: translateY(-50%); }
+.digit-roller[data-digit="6"] { transform: translateY(-60%); }
+.digit-roller[data-digit="7"] { transform: translateY(-70%); }
+.digit-roller[data-digit="8"] { transform: translateY(-80%); }
+.digit-roller[data-digit="9"] { transform: translateY(-90%); }
+
+#time-zone {
+    font-size: 0.9rem;
+    color: hsl(var(--muted-text));
 }
 
 /* Location section */
