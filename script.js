@@ -237,6 +237,9 @@ class WeatherApp {
             );
             
             if (!currentResponse.ok) {
+                if (currentResponse.status === 401) {
+                    throw new Error(`API key invalid or not activated. New keys may take a few minutes to activate. Please wait and try again, or check your OpenWeatherMap dashboard.`);
+                }
                 throw new Error(`Weather API error: ${currentResponse.status}`);
             }
             
