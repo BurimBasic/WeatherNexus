@@ -5,9 +5,9 @@
 
 class WeatherApp {
     constructor() {
-        // API Configuration - Get from environment with fallback
-        this.API_KEY = null;
-        this.BASE_URL = 'https://api.openweathermap.org/data/2.5';
+        // API Configuration - Open-Meteo (free, no API key required)
+        this.BASE_URL = 'https://api.open-meteo.com/v1';
+        this.GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1';
         
         // Application state
         this.currentLocation = null;
@@ -40,52 +40,77 @@ class WeatherApp {
             secondOnes: document.getElementById('second-ones')
         };
         
-        // Weather icon mapping
+        // Weather icon mapping for WMO weather codes
         this.weatherIcons = {
-            '01d': 'fas fa-sun',
-            '01n': 'fas fa-moon',
-            '02d': 'fas fa-cloud-sun',
-            '02n': 'fas fa-cloud-moon',
-            '03d': 'fas fa-cloud',
-            '03n': 'fas fa-cloud',
-            '04d': 'fas fa-clouds',
-            '04n': 'fas fa-clouds',
-            '09d': 'fas fa-cloud-rain',
-            '09n': 'fas fa-cloud-rain',
-            '10d': 'fas fa-cloud-sun-rain',
-            '10n': 'fas fa-cloud-moon-rain',
-            '11d': 'fas fa-bolt',
-            '11n': 'fas fa-bolt',
-            '13d': 'fas fa-snowflake',
-            '13n': 'fas fa-snowflake',
-            '50d': 'fas fa-smog',
-            '50n': 'fas fa-smog'
+            0: 'fas fa-sun', // Clear sky
+            1: 'fas fa-cloud-sun', // Mainly clear
+            2: 'fas fa-cloud-sun', // Partly cloudy
+            3: 'fas fa-cloud', // Overcast
+            45: 'fas fa-smog', // Fog
+            48: 'fas fa-smog', // Depositing rime fog
+            51: 'fas fa-cloud-drizzle', // Light drizzle
+            53: 'fas fa-cloud-drizzle', // Moderate drizzle
+            55: 'fas fa-cloud-drizzle', // Dense drizzle
+            56: 'fas fa-cloud-drizzle', // Light freezing drizzle
+            57: 'fas fa-cloud-drizzle', // Dense freezing drizzle
+            61: 'fas fa-cloud-rain', // Slight rain
+            63: 'fas fa-cloud-rain', // Moderate rain
+            65: 'fas fa-cloud-rain', // Heavy rain
+            66: 'fas fa-cloud-rain', // Light freezing rain
+            67: 'fas fa-cloud-rain', // Heavy freezing rain
+            71: 'fas fa-snowflake', // Slight snow fall
+            73: 'fas fa-snowflake', // Moderate snow fall
+            75: 'fas fa-snowflake', // Heavy snow fall
+            77: 'fas fa-snowflake', // Snow grains
+            80: 'fas fa-cloud-rain', // Slight rain showers
+            81: 'fas fa-cloud-rain', // Moderate rain showers
+            82: 'fas fa-cloud-rain', // Violent rain showers
+            85: 'fas fa-snowflake', // Slight snow showers
+            86: 'fas fa-snowflake', // Heavy snow showers
+            95: 'fas fa-bolt', // Thunderstorm
+            96: 'fas fa-bolt', // Thunderstorm with slight hail
+            99: 'fas fa-bolt' // Thunderstorm with heavy hail
+        };
+
+        // Weather descriptions for WMO codes
+        this.weatherDescriptions = {
+            0: 'Clear sky',
+            1: 'Mainly clear',
+            2: 'Partly cloudy',
+            3: 'Overcast',
+            45: 'Fog',
+            48: 'Depositing rime fog',
+            51: 'Light drizzle',
+            53: 'Moderate drizzle',
+            55: 'Dense drizzle',
+            56: 'Light freezing drizzle',
+            57: 'Dense freezing drizzle',
+            61: 'Slight rain',
+            63: 'Moderate rain',
+            65: 'Heavy rain',
+            66: 'Light freezing rain',
+            67: 'Heavy freezing rain',
+            71: 'Slight snow fall',
+            73: 'Moderate snow fall',
+            75: 'Heavy snow fall',
+            77: 'Snow grains',
+            80: 'Slight rain showers',
+            81: 'Moderate rain showers',
+            82: 'Violent rain showers',
+            85: 'Slight snow showers',
+            86: 'Heavy snow showers',
+            95: 'Thunderstorm',
+            96: 'Thunderstorm with slight hail',
+            99: 'Thunderstorm with heavy hail'
         };
         
         this.init();
     }
     
     /**
-     * Get API key from environment variables with fallback
-     */
-    async getAPIKey() {
-        try {
-            const response = await fetch('/api/config');
-            const data = await response.json();
-            return data.apiKey;
-        } catch (error) {
-            console.error('Failed to get API key from server:', error);
-            return 'your_openweathermap_api_key_here';
-        }
-    }
-    
-    /**
      * Initialize the application
      */
     async init() {
-        // Get API key first
-        this.API_KEY = await this.getAPIKey();
-        
         // Initialize digit rollers
         this.initializeDigitRollers();
         
@@ -148,12 +173,6 @@ class WeatherApp {
         
         // Retry button
         this.elements.retryBtn.addEventListener('click', () => this.autoDetectLocation());
-        
-        // API key update
-        this.elements.updateKeyBtn.addEventListener('click', () => this.updateApiKey());
-        this.elements.newApiKey.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.updateApiKey();
-        });
         
         // Mode toggle
         this.elements.modeToggle.addEventListener('click', () => this.toggleDayNightMode());
@@ -315,34 +334,36 @@ class WeatherApp {
      */
     async fetchWeatherByCoords(lat, lon) {
         try {
-            // Fetch current weather
-            const currentResponse = await fetch(
-                `${this.BASE_URL}/weather?lat=${lat}&lon=${lon}&appid=${this.API_KEY}&units=metric`
+            // Get timezone for the location
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            
+            // Fetch current weather and forecast from Open-Meteo
+            const weatherResponse = await fetch(
+                `${this.BASE_URL}/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,visibility&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=${timezone}&forecast_days=10`
             );
             
-            if (!currentResponse.ok) {
-                if (currentResponse.status === 401) {
-                    this.showApiKeyError();
-                    return;
+            if (!weatherResponse.ok) {
+                throw new Error(`Weather API error: ${weatherResponse.status}`);
+            }
+            
+            const weatherData = await weatherResponse.json();
+            
+            // Get location name using reverse geocoding
+            const locationResponse = await fetch(
+                `${this.GEOCODING_URL}/search?latitude=${lat}&longitude=${lon}&count=1&language=en&format=json`
+            );
+            
+            let locationName = `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+            if (locationResponse.ok) {
+                const locationData = await locationResponse.json();
+                if (locationData.results && locationData.results.length > 0) {
+                    const result = locationData.results[0];
+                    locationName = `${result.name || result.admin1 || result.country || 'Unknown Location'}`;
                 }
-                throw new Error(`Weather API error: ${currentResponse.status}`);
             }
             
-            const currentData = await currentResponse.json();
-            
-            // Fetch 5-day forecast (we'll use this to create 10-day forecast)
-            const forecastResponse = await fetch(
-                `${this.BASE_URL}/forecast?lat=${lat}&lon=${lon}&appid=${this.API_KEY}&units=metric`
-            );
-            
-            if (!forecastResponse.ok) {
-                throw new Error(`Forecast API error: ${forecastResponse.status}`);
-            }
-            
-            const forecastData = await forecastResponse.json();
-            
-            this.displayWeatherData(currentData, forecastData);
-            this.elements.currentLocation.textContent = `📍 ${currentData.name}, ${currentData.sys.country}`;
+            this.displayWeatherData(weatherData, locationName);
+            this.elements.currentLocation.textContent = `📍 ${locationName}`;
             
         } catch (error) {
             console.error('Weather fetch error:', error);
@@ -355,43 +376,30 @@ class WeatherApp {
      */
     async fetchWeatherByCity(city) {
         try {
-            // Fetch current weather
-            const currentResponse = await fetch(
-                `${this.BASE_URL}/weather?q=${encodeURIComponent(city)}&appid=${this.API_KEY}&units=metric`
+            // First, geocode the city name to get coordinates
+            const geocodeResponse = await fetch(
+                `${this.GEOCODING_URL}/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
             );
             
-            if (!currentResponse.ok) {
-                if (currentResponse.status === 401) {
-                    this.showApiKeyError();
-                    return;
-                }
-                if (currentResponse.status === 404) {
-                    throw new Error('City not found. Please check the spelling and try again.');
-                }
-                throw new Error(`Weather API error: ${currentResponse.status}`);
+            if (!geocodeResponse.ok) {
+                throw new Error(`Geocoding API error: ${geocodeResponse.status}`);
             }
             
-            const currentData = await currentResponse.json();
+            const geocodeData = await geocodeResponse.json();
+            
+            if (!geocodeData.results || geocodeData.results.length === 0) {
+                throw new Error('City not found. Please check the spelling and try again.');
+            }
+            
+            const location = geocodeData.results[0];
+            const lat = location.latitude;
+            const lon = location.longitude;
             
             // Store location for future use
-            this.currentLocation = {
-                lat: currentData.coord.lat,
-                lon: currentData.coord.lon
-            };
+            this.currentLocation = { lat, lon };
             
-            // Fetch forecast
-            const forecastResponse = await fetch(
-                `${this.BASE_URL}/forecast?q=${encodeURIComponent(city)}&appid=${this.API_KEY}&units=metric`
-            );
-            
-            if (!forecastResponse.ok) {
-                throw new Error(`Forecast API error: ${forecastResponse.status}`);
-            }
-            
-            const forecastData = await forecastResponse.json();
-            
-            this.displayWeatherData(currentData, forecastData);
-            this.elements.currentLocation.textContent = `📍 ${currentData.name}, ${currentData.sys.country}`;
+            // Now fetch weather data using coordinates
+            this.fetchWeatherByCoords(lat, lon);
             
         } catch (error) {
             console.error('Weather fetch error:', error);
@@ -402,15 +410,15 @@ class WeatherApp {
     /**
      * Display weather data
      */
-    displayWeatherData(currentData, forecastData) {
+    displayWeatherData(weatherData, locationName) {
         this.hideLoading();
         this.hideError();
         
         // Display current weather
-        this.displayCurrentWeather(currentData);
+        this.displayCurrentWeather(weatherData.current, weatherData.current_units);
         
         // Display forecast
-        this.displayForecast(forecastData);
+        this.displayForecast(weatherData.daily, weatherData.daily_units);
         
         // Show weather sections
         this.elements.currentWeather.classList.add('active');
@@ -420,40 +428,45 @@ class WeatherApp {
     /**
      * Display current weather
      */
-    displayCurrentWeather(data) {
+    displayCurrentWeather(current, units) {
         // Temperature
-        document.getElementById('current-temp').textContent = Math.round(data.main.temp);
-        document.getElementById('feels-like').textContent = Math.round(data.main.feels_like);
+        document.getElementById('current-temp').textContent = Math.round(current.temperature_2m);
+        document.getElementById('feels-like').textContent = Math.round(current.apparent_temperature);
         
         // Condition
-        document.getElementById('current-condition').textContent = data.weather[0].description;
+        const weatherCode = current.weather_code;
+        document.getElementById('current-condition').textContent = this.weatherDescriptions[weatherCode] || 'Unknown';
         
         // Weather icon
-        const iconClass = this.weatherIcons[data.weather[0].icon] || 'fas fa-question';
+        const iconClass = this.weatherIcons[weatherCode] || 'fas fa-question';
         document.getElementById('current-icon').className = `weather-icon ${iconClass}`;
         
         // Details
-        document.getElementById('humidity').textContent = `${data.main.humidity}%`;
-        document.getElementById('wind-speed').textContent = `${Math.round(data.wind.speed * 3.6)} km/h`;
-        document.getElementById('visibility').textContent = `${(data.visibility / 1000).toFixed(1)} km`;
-        document.getElementById('pressure').textContent = `${data.main.pressure} hPa`;
+        document.getElementById('humidity').textContent = `${current.relative_humidity_2m}%`;
+        document.getElementById('wind-speed').textContent = `${Math.round(current.wind_speed_10m)} km/h`;
+        document.getElementById('visibility').textContent = `${(current.visibility / 1000).toFixed(1)} km`;
+        document.getElementById('pressure').textContent = `${Math.round(current.surface_pressure)} hPa`;
     }
     
     /**
-     * Display forecast (simulate 10-day from 5-day data)
+     * Display 10-day forecast
      */
-    displayForecast(data) {
+    displayForecast(daily, units) {
         const forecastGrid = this.elements.forecastGrid;
         forecastGrid.innerHTML = '';
         
-        // Process forecast data to get daily summaries
-        const dailyForecasts = this.processForecastData(data.list);
-        
-        // Create forecast items
-        dailyForecasts.forEach((forecast, index) => {
-            const forecastItem = this.createForecastItem(forecast, index);
+        // Create forecast items for 10 days
+        for (let i = 0; i < Math.min(daily.time.length, 10); i++) {
+            const forecast = {
+                date: new Date(daily.time[i]),
+                high: Math.round(daily.temperature_2m_max[i]),
+                low: Math.round(daily.temperature_2m_min[i]),
+                weatherCode: daily.weather_code[i]
+            };
+            
+            const forecastItem = this.createForecastItem(forecast, i);
             forecastGrid.appendChild(forecastItem);
-        });
+        }
     }
     
     /**
@@ -540,7 +553,8 @@ class WeatherApp {
                               day: 'numeric' 
                           });
         
-        const iconClass = this.weatherIcons[forecast.icon] || 'fas fa-question';
+        const iconClass = this.weatherIcons[forecast.weatherCode] || 'fas fa-question';
+        const description = this.weatherDescriptions[forecast.weatherCode] || 'Unknown';
         
         item.innerHTML = `
             <div class="forecast-date">${dateString}</div>
@@ -549,7 +563,7 @@ class WeatherApp {
                 <span class="forecast-high">${forecast.high}°</span>
                 <span class="forecast-low">${forecast.low}°</span>
             </div>
-            <div class="forecast-desc">${forecast.description}</div>
+            <div class="forecast-desc">${description}</div>
         `;
         
         return item;
