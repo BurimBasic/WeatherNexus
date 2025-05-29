@@ -269,25 +269,24 @@ body {
     );
 }
 
-.digit-roller::before {
-    content: '0123456789';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-around;
+.digit-roller {
     color: hsl(var(--neon-cyan));
     font-family: var(--font-primary);
     font-weight: 900;
     font-size: 1em;
-    line-height: 1;
     text-shadow: 0 0 5px hsl(var(--neon-cyan) / 0.5);
-    letter-spacing: normal;
-    word-spacing: normal;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.digit-roller .digit {
+    height: 10%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 /* Individual digit positioning */

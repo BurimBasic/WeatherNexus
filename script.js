@@ -86,6 +86,9 @@ class WeatherApp {
         // Get API key first
         this.API_KEY = await this.getAPIKey();
         
+        // Initialize digit rollers
+        this.initializeDigitRollers();
+        
         this.setupEventListeners();
         this.updateTime();
         this.detectDayNightMode();
@@ -98,6 +101,36 @@ class WeatherApp {
         
         // Auto-detect location on load
         this.autoDetectLocation();
+    }
+    
+    /**
+     * Initialize digit rollers with numbers 0-9
+     */
+    initializeDigitRollers() {
+        const digitContainers = [
+            this.elements.hourTens,
+            this.elements.hourOnes,
+            this.elements.minuteTens,
+            this.elements.minuteOnes,
+            this.elements.secondTens,
+            this.elements.secondOnes
+        ];
+        
+        digitContainers.forEach(container => {
+            const roller = container.querySelector('.digit-roller');
+            roller.innerHTML = '';
+            
+            // Create digit elements 0-9
+            for (let i = 0; i <= 9; i++) {
+                const digitElement = document.createElement('div');
+                digitElement.className = 'digit';
+                digitElement.textContent = i;
+                roller.appendChild(digitElement);
+            }
+            
+            // Initialize to 0
+            roller.setAttribute('data-digit', '0');
+        });
     }
     
     /**
@@ -547,7 +580,7 @@ class WeatherApp {
         this.hideLoading();
         this.elements.currentWeather.classList.remove('active');
         this.elements.forecastSection.classList.remove('active');
-        this.elements.errorMessage.textContent = 'API ключ недействителен или не активирован. Введите новый ключ для продолжения.';
+        this.elements.errorMessage.textContent = 'API key is invalid or not activated. Enter a new key to continue.';
         this.elements.apiKeyInput.style.display = 'block';
         this.elements.error.classList.add('active');
     }
@@ -579,11 +612,11 @@ class WeatherApp {
         const newKey = this.elements.newApiKey.value.trim();
         
         if (!newKey) {
-            this.showError('Пожалуйста, введите API ключ.');
+            this.showError('Please enter an API key.');
             return;
         }
         
-        this.showLoading('ОБНОВЛЕНИЕ КЛЮЧА...');
+        this.showLoading('UPDATING KEY...');
         
         try {
             // Update API key on server
@@ -596,7 +629,7 @@ class WeatherApp {
             });
             
             if (!response.ok) {
-                throw new Error('Не удалось обновить API ключ на сервере');
+                throw new Error('Failed to update API key on server');
             }
             
             // Update local API key
@@ -612,7 +645,7 @@ class WeatherApp {
             
         } catch (error) {
             console.error('API key update error:', error);
-            this.showError(`Ошибка обновления ключа: ${error.message}`);
+            this.showError(`Key update error: ${error.message}`);
         }
     }
 }
