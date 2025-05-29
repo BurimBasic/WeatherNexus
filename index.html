@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Terminal | Love, Death & Robots</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="glitch.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animated background layers -->
+    <div class="background-container">
+        <div class="smoke-layer"></div>
+        <div class="glitch-overlay"></div>
+        <div class="particle-field"></div>
+    </div>
+
+    <!-- Main application container -->
+    <div class="app-container">
+        <!-- Header section -->
+        <header class="app-header">
+            <h1 class="glitch-text" data-text="WEATHER TERMINAL">
+                WEATHER TERMINAL
+            </h1>
+            <div class="time-display">
+                <span id="current-time"></span>
+                <span id="time-zone"></span>
+            </div>
+        </header>
+
+        <!-- Location search section -->
+        <section class="location-section">
+            <div class="location-container">
+                <div class="location-input-group">
+                    <input type="text" id="city-search" placeholder="Enter city name..." class="futuristic-input">
+                    <button id="search-btn" class="neon-button">
+                        <i class="fas fa-search"></i>
+                        SCAN
+                    </button>
+                </div>
+                <button id="location-btn" class="neon-button secondary">
+                    <i class="fas fa-crosshairs"></i>
+                    AUTO-LOCATE
+                </button>
+            </div>
+            <div id="current-location" class="current-location"></div>
+        </section>
+
+        <!-- Loading state -->
+        <div id="loading" class="loading-container">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">SCANNING ATMOSPHERE...</p>
+        </div>
+
+        <!-- Error state -->
+        <div id="error-container" class="error-container">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p id="error-message"></p>
+            <button id="retry-btn" class="neon-button">RETRY</button>
+        </div>
+
+        <!-- Current weather display -->
+        <section id="current-weather" class="current-weather">
+            <div class="weather-panel">
+                <div class="weather-main">
+                    <div class="weather-icon-container">
+                        <i id="current-icon" class="weather-icon"></i>
+                        <div class="icon-glow"></div>
+                    </div>
+                    <div class="weather-info">
+                        <div class="temperature">
+                            <span id="current-temp">--</span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                        <div class="weather-condition" id="current-condition">--</div>
+                        <div class="feels-like">
+                            Feels like <span id="feels-like">--</span>°C
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <i class="fas fa-tint"></i>
+                        <span class="detail-label">Humidity</span>
+                        <span id="humidity" class="detail-value">--%</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-wind"></i>
+                        <span class="detail-label">Wind</span>
+                        <span id="wind-speed" class="detail-value">-- km/h</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-eye"></i>
+                        <span class="detail-label">Visibility</span>
+                        <span id="visibility" class="detail-value">-- km</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span class="detail-label">Pressure</span>
+                        <span id="pressure" class="detail-value">-- hPa</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10-day forecast -->
+        <section id="forecast-section" class="forecast-section">
+            <h2 class="section-title glitch-text" data-text="10-DAY FORECAST">
+                10-DAY FORECAST
+            </h2>
+            <div class="forecast-grid" id="forecast-grid">
+                <!-- Forecast items will be dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Day/Night mode toggle -->
+        <div class="mode-toggle">
+            <button id="mode-toggle" class="mode-button">
+                <i class="fas fa-moon"></i>
+                <span>Night Mode</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Weather icons mapping (hidden) -->
+    <div style="display: none;">
+        <div data-weather="clear" data-icon="fas fa-sun"></div>
+        <div data-weather="clouds" data-icon="fas fa-cloud"></div>
+        <div data-weather="rain" data-icon="fas fa-cloud-rain"></div>
+        <div data-weather="thunderstorm" data-icon="fas fa-bolt"></div>
+        <div data-weather="snow" data-icon="fas fa-snowflake"></div>
+        <div data-weather="mist" data-icon="fas fa-smog"></div>
+        <div data-weather="fog" data-icon="fas fa-smog"></div>
+        <div data-weather="haze" data-icon="fas fa-smog"></div>
+        <div data-weather="dust" data-icon="fas fa-smog"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

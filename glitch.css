@@ -1,0 +1,280 @@
+/* Glitch text effect for Love, Death & Robots aesthetic */
+.glitch-text {
+    position: relative;
+    display: inline-block;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: inherit;
+}
+
+.glitch-text::before {
+    animation: glitch-anim-1 0.3s infinite;
+    color: hsl(var(--neon-cyan));
+    z-index: -1;
+}
+
+.glitch-text::after {
+    animation: glitch-anim-2 0.3s infinite;
+    color: hsl(var(--neon-pink));
+    z-index: -2;
+}
+
+@keyframes glitch-anim-1 {
+    0% {
+        clip: rect(42px, 9999px, 44px, 0);
+        transform: skew(0.85deg);
+    }
+    5% {
+        clip: rect(12px, 9999px, 59px, 0);
+        transform: skew(0.4deg);
+    }
+    10% {
+        clip: rect(48px, 9999px, 29px, 0);
+        transform: skew(0.7deg);
+    }
+    15% {
+        clip: rect(42px, 9999px, 73px, 0);
+        transform: skew(0.1deg);
+    }
+    20% {
+        clip: rect(63px, 9999px, 27px, 0);
+        transform: skew(0.8deg);
+    }
+    25% {
+        clip: rect(34px, 9999px, 55px, 0);
+        transform: skew(0.2deg);
+    }
+    30% {
+        clip: rect(86px, 9999px, 73px, 0);
+        transform: skew(0.5deg);
+    }
+    35% {
+        clip: rect(20px, 9999px, 20px, 0);
+        transform: skew(1deg);
+    }
+    40% {
+        clip: rect(26px, 9999px, 60px, 0);
+        transform: skew(0.3deg);
+    }
+    45% {
+        clip: rect(25px, 9999px, 85px, 0);
+        transform: skew(0.6deg);
+    }
+    50% {
+        clip: rect(57px, 9999px, 31px, 0);
+        transform: skew(0.9deg);
+    }
+    55% {
+        clip: rect(5px, 9999px, 46px, 0);
+        transform: skew(0.4deg);
+    }
+    60% {
+        clip: rect(82px, 9999px, 54px, 0);
+        transform: skew(0.7deg);
+    }
+    65% {
+        clip: rect(37px, 9999px, 17px, 0);
+        transform: skew(0.1deg);
+    }
+    70% {
+        clip: rect(75px, 9999px, 78px, 0);
+        transform: skew(0.8deg);
+    }
+    75% {
+        clip: rect(23px, 9999px, 96px, 0);
+        transform: skew(0.2deg);
+    }
+    80% {
+        clip: rect(54px, 9999px, 12px, 0);
+        transform: skew(0.5deg);
+    }
+    85% {
+        clip: rect(67px, 9999px, 69px, 0);
+        transform: skew(1deg);
+    }
+    90% {
+        clip: rect(78px, 9999px, 30px, 0);
+        transform: skew(0.3deg);
+    }
+    95% {
+        clip: rect(91px, 9999px, 35px, 0);
+        transform: skew(0.6deg);
+    }
+    100% {
+        clip: rect(83px, 9999px, 48px, 0);
+        transform: skew(0.9deg);
+    }
+}
+
+@keyframes glitch-anim-2 {
+    0% {
+        clip: rect(25px, 9999px, 99px, 0);
+        transform: skew(0.02deg);
+    }
+    5% {
+        clip: rect(33px, 9999px, 17px, 0);
+        transform: skew(0.15deg);
+    }
+    10% {
+        clip: rect(84px, 9999px, 56px, 0);
+        transform: skew(0.18deg);
+    }
+    15% {
+        clip: rect(71px, 9999px, 62px, 0);
+        transform: skew(0.12deg);
+    }
+    20% {
+        clip: rect(98px, 9999px, 15px, 0);
+        transform: skew(0.05deg);
+    }
+    25% {
+        clip: rect(65px, 9999px, 98px, 0);
+        transform: skew(0.01deg);
+    }
+    30% {
+        clip: rect(90px, 9999px, 78px, 0);
+        transform: skew(0.09deg);
+    }
+    35% {
+        clip: rect(40px, 9999px, 66px, 0);
+        transform: skew(0.18deg);
+    }
+    40% {
+        clip: rect(4px, 9999px, 89px, 0);
+        transform: skew(0.24deg);
+    }
+    45% {
+        clip: rect(50px, 9999px, 12px, 0);
+        transform: skew(0.16deg);
+    }
+    50% {
+        clip: rect(42px, 9999px, 34px, 0);
+        transform: skew(0.01deg);
+    }
+    55% {
+        clip: rect(63px, 9999px, 95px, 0);
+        transform: skew(0.05deg);
+    }
+    60% {
+        clip: rect(17px, 9999px, 45px, 0);
+        transform: skew(0.09deg);
+    }
+    65% {
+        clip: rect(6px, 9999px, 78px, 0);
+        transform: skew(0.18deg);
+    }
+    70% {
+        clip: rect(88px, 9999px, 27px, 0);
+        transform: skew(0.24deg);
+    }
+    75% {
+        clip: rect(50px, 9999px, 85px, 0);
+        transform: skew(0.16deg);
+    }
+    80% {
+        clip: rect(73px, 9999px, 11px, 0);
+        transform: skew(0.01deg);
+    }
+    85% {
+        clip: rect(92px, 9999px, 61px, 0);
+        transform: skew(0.05deg);
+    }
+    90% {
+        clip: rect(29px, 9999px, 36px, 0);
+        transform: skew(0.09deg);
+    }
+    95% {
+        clip: rect(69px, 9999px, 14px, 0);
+        transform: skew(0.18deg);
+    }
+    100% {
+        clip: rect(76px, 9999px, 83px, 0);
+        transform: skew(0.24deg);
+    }
+}
+
+/* Additional glitch effects for interactive elements */
+.glitch-hover {
+    position: relative;
+    transition: var(--transition-normal);
+}
+
+.glitch-hover:hover {
+    animation: glitch-shake 0.3s ease-in-out;
+}
+
+@keyframes glitch-shake {
+    0%, 100% { transform: translateX(0); }
+    10% { transform: translateX(-2px) translateY(1px); }
+    20% { transform: translateX(2px) translateY(-1px); }
+    30% { transform: translateX(-1px) translateY(2px); }
+    40% { transform: translateX(1px) translateY(-2px); }
+    50% { transform: translateX(-2px) translateY(1px); }
+    60% { transform: translateX(2px) translateY(-1px); }
+    70% { transform: translateX(-1px) translateY(2px); }
+    80% { transform: translateX(1px) translateY(-2px); }
+    90% { transform: translateX(-2px) translateY(1px); }
+}
+
+/* Scanline effect */
+.scanlines {
+    position: relative;
+    overflow: hidden;
+}
+
+.scanlines::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        transparent 0%,
+        rgba(0, 255, 255, 0.03) 50%,
+        transparent 100%
+    );
+    background-size: 100% 4px;
+    animation: scanlines 0.1s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes scanlines {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 4px; }
+}
+
+/* RGB split effect */
+.rgb-split {
+    position: relative;
+}
+
+.rgb-split::before,
+.rgb-split::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+.rgb-split::before {
+    background: hsl(0 100% 50% / 0.1);
+    transform: translateX(-1px);
+}
+
+.rgb-split::after {
+    background: hsl(240 100% 50% / 0.1);
+    transform: translateX(1px);
+}
