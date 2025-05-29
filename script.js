@@ -6,7 +6,7 @@
 class WeatherApp {
     constructor() {
         // API Configuration - Get from environment with fallback
-        this.API_KEY = this.getAPIKey();
+        this.API_KEY = null;
         this.BASE_URL = 'https://api.openweathermap.org/data/2.5';
         
         // Application state
@@ -59,16 +59,24 @@ class WeatherApp {
     /**
      * Get API key from environment variables with fallback
      */
-    getAPIKey() {
-        // In a real application, this would be handled server-side
-        // For this demo, using a common demo key
-        return 'your_openweathermap_api_key_here';
+    async getAPIKey() {
+        try {
+            const response = await fetch('/api/config');
+            const data = await response.json();
+            return data.apiKey;
+        } catch (error) {
+            console.error('Failed to get API key from server:', error);
+            return 'your_openweathermap_api_key_here';
+        }
     }
     
     /**
      * Initialize the application
      */
-    init() {
+    async init() {
+        // Get API key first
+        this.API_KEY = await this.getAPIKey();
+        
         this.setupEventListeners();
         this.updateTime();
         this.detectDayNightMode();
