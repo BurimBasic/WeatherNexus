@@ -359,6 +359,39 @@ body {
     margin-bottom: var(--spacing-md);
 }
 
+.api-key-input {
+    width: 100%;
+    max-width: 500px;
+    margin: var(--spacing-lg) 0;
+}
+
+.input-group {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+}
+
+.input-group .futuristic-input {
+    flex: 1;
+}
+
+.api-help {
+    font-size: 0.9rem;
+    color: hsl(var(--secondary-text));
+    margin: 0;
+}
+
+.api-help a {
+    color: hsl(var(--neon-cyan));
+    text-decoration: none;
+    transition: var(--transition-normal);
+}
+
+.api-help a:hover {
+    color: hsl(var(--neon-yellow));
+    text-shadow: 0 0 10px hsl(var(--neon-yellow) / 0.5);
+}
+
 /* Weather panels */
 .current-weather {
     display: none;

@@ -58,7 +58,14 @@
         <div id="error-container" class="error-container">
             <i class="fas fa-exclamation-triangle"></i>
             <p id="error-message"></p>
-            <button id="retry-btn" class="neon-button">RETRY</button>
+            <div id="api-key-input" class="api-key-input" style="display: none;">
+                <div class="input-group">
+                    <input type="text" id="new-api-key" placeholder="Введите новый API ключ OpenWeatherMap..." class="futuristic-input">
+                    <button id="update-key-btn" class="neon-button">ОБНОВИТЬ КЛЮЧ</button>
+                </div>
+                <p class="api-help">Получите бесплатный ключ на <a href="https://openweathermap.org/api" target="_blank">openweathermap.org/api</a></p>
+            </div>
+            <button id="retry-btn" class="neon-button">ПОВТОРИТЬ</button>
         </div>
 
         <!-- Current weather display -->

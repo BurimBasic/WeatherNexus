@@ -28,7 +28,10 @@ class WeatherApp {
             currentLocation: document.getElementById('current-location'),
             modeToggle: document.getElementById('mode-toggle'),
             currentTime: document.getElementById('current-time'),
-            timeZone: document.getElementById('time-zone')
+            timeZone: document.getElementById('time-zone'),
+            apiKeyInput: document.getElementById('api-key-input'),
+            newApiKey: document.getElementById('new-api-key'),
+            updateKeyBtn: document.getElementById('update-key-btn')
         };
         
         // Weather icon mapping
@@ -106,6 +109,12 @@ class WeatherApp {
         
         // Retry button
         this.elements.retryBtn.addEventListener('click', () => this.autoDetectLocation());
+        
+        // API key update
+        this.elements.updateKeyBtn.addEventListener('click', () => this.updateApiKey());
+        this.elements.newApiKey.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.updateApiKey();
+        });
         
         // Mode toggle
         this.elements.modeToggle.addEventListener('click', () => this.toggleDayNightMode());
@@ -238,7 +247,8 @@ class WeatherApp {
             
             if (!currentResponse.ok) {
                 if (currentResponse.status === 401) {
-                    throw new Error(`API key invalid or not activated. New keys may take a few minutes to activate. Please wait and try again, or check your OpenWeatherMap dashboard.`);
+                    this.showApiKeyError();
+                    return;
                 }
                 throw new Error(`Weather API error: ${currentResponse.status}`);
             }
@@ -276,6 +286,10 @@ class WeatherApp {
             );
             
             if (!currentResponse.ok) {
+                if (currentResponse.status === 401) {
+                    this.showApiKeyError();
+                    return;
+                }
                 if (currentResponse.status === 404) {
                     throw new Error('City not found. Please check the spelling and try again.');
                 }
@@ -485,6 +499,18 @@ class WeatherApp {
     }
     
     /**
+     * Show API key error with input field
+     */
+    showApiKeyError() {
+        this.hideLoading();
+        this.elements.currentWeather.classList.remove('active');
+        this.elements.forecastSection.classList.remove('active');
+        this.elements.errorMessage.textContent = 'API ключ недействителен или не активирован. Введите новый ключ для продолжения.';
+        this.elements.apiKeyInput.style.display = 'block';
+        this.elements.error.classList.add('active');
+    }
+    
+    /**
      * Show error state
      */
     showError(message) {
@@ -493,6 +519,7 @@ class WeatherApp {
         this.elements.loading.classList.remove('active');
         this.elements.currentWeather.classList.remove('active');
         this.elements.forecastSection.classList.remove('active');
+        this.elements.apiKeyInput.style.display = 'none';
     }
     
     /**
@@ -500,6 +527,51 @@ class WeatherApp {
      */
     hideError() {
         this.elements.error.classList.remove('active');
+        this.elements.apiKeyInput.style.display = 'none';
+    }
+    
+    /**
+     * Update API key
+     */
+    async updateApiKey() {
+        const newKey = this.elements.newApiKey.value.trim();
+        
+        if (!newKey) {
+            this.showError('Пожалуйста, введите API ключ.');
+            return;
+        }
+        
+        this.showLoading('ОБНОВЛЕНИЕ КЛЮЧА...');
+        
+        try {
+            // Update API key on server
+            const response = await fetch('/api/config', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ apiKey: newKey })
+            });
+            
+            if (!response.ok) {
+                throw new Error('Не удалось обновить API ключ на сервере');
+            }
+            
+            // Update local API key
+            this.API_KEY = newKey;
+            this.elements.newApiKey.value = '';
+            
+            // Test the new key by trying to get weather
+            if (this.currentLocation) {
+                this.fetchWeatherByCoords(this.currentLocation.lat, this.currentLocation.lon);
+            } else {
+                this.autoDetectLocation();
+            }
+            
+        } catch (error) {
+            console.error('API key update error:', error);
+            this.showError(`Ошибка обновления ключа: ${error.message}`);
+        }
     }
 }
 
