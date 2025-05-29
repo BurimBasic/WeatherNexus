@@ -44,12 +44,19 @@
 
 /* Day mode overrides */
 .day-mode {
-    --primary-bg: 210 20% 95%;
-    --secondary-bg: 210 20% 98%;
-    --accent-bg: 210 20% 92%;
-    --primary-text: 210 20% 15%;
-    --secondary-text: 210 20% 25%;
-    --muted-text: 210 20% 45%;
+    --primary-bg: 210 15% 96%;
+    --secondary-bg: 210 10% 100%;
+    --accent-bg: 210 15% 88%;
+    --primary-text: 210 25% 8%;
+    --secondary-text: 210 20% 20%;
+    --muted-text: 210 15% 50%;
+    
+    /* Adjust neon colors for day mode */
+    --neon-cyan: 195 100% 35%;
+    --neon-pink: 330 85% 45%;
+    --neon-yellow: 45 100% 40%;
+    --neon-red: 0 85% 50%;
+    --neon-green: 120 80% 35%;
 }
 
 /* Reset and base styles */
